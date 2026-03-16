@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CA Foundation Revision Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --purple: #7F77DD;
+    --purple-light: #EEEDFE;
+    --purple-dark: #3C3489;
+    --teal: #1D9E75;
+    --teal-light: #E1F5EE;
+    --teal-dark: #085041;
+    --coral: #D85A30;
+    --coral-light: #FAECE7;
+    --coral-dark: #993C1D;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --amber-dark: #633806;
+    --blue: #378ADD;
+    --blue-light: #E6F1FB;
+    --blue-dark: #0C447C;
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: rgba(0,0,0,0.08);
+    --border2: rgba(0,0,0,0.14);
+    --text: #1a1a18;
+    --text2: #5a5a55;
+    --text3: #9a9a92;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+  .topbar-logo span { color: var(--purple); }
+  .save-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    transition: all .3s;
+  }
+  .save-badge.saved { background: var(--teal-light); color: var(--teal-dark); }
+  .save-badge.saving { background: var(--amber-light); color: var(--amber-dark); }
+
+  /* LAYOUT */
+  .container { max-width: 860px; margin: 0 auto; padding: 24px 20px; }
+
+  /* STATS */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .stat {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .stat-val { font-size: 28px; font-weight: 900; line-height: 1; font-family: 'Syne', sans-serif; }
+  .stat-lbl { font-size: 11px; font-weight: 700; margin-top: 3px; }
+  .sv1 { color: var(--coral); } .sl1 { color: var(--coral-dark); }
+  .sv2 { color: var(--purple); } .sl2 { color: var(--purple-dark); }
+  .sv3 { color: var(--amber); } .sl3 { color: var(--amber-dark); }
+  .sv4 { color: var(--teal); } .sl4 { color: var(--teal-dark); }
+
+  /* ADD BAR */
+  .add-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    margin-bottom: 20px;
+  }
+  .add-card h2 {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text2);
+    letter-spacing: .3px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .add-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .add-row input {
+    flex: 1;
+    min-width: 180px;
+    height: 38px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border2);
+    padding: 0 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--surface2);
+    color: var(--text);
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .add-row input:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px var(--purple-light);
+  }
+  .add-row input::placeholder { color: var(--text3); }
+  .add-row select {
+    height: 38px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border2);
+    padding: 0 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--surface2);
+    color: var(--text);
+    cursor: pointer;
+    outline: none;
+  }
+  .btn-add {
+    height: 38px;
+    padding: 0 20px;
+    border-radius: var(--radius);
+    border: none;
+    background: var(--purple);
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: opacity .15s, transform .1s;
+    white-space: nowrap;
+  }
+  .btn-add:hover { opacity: .9; transform: translateY(-1px); }
+  .btn-add:active { transform: translateY(0); }
+
+  /* FILTER TABS */
+  .filter-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    align-items: center;
+  }
+  .filter-lbl {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text3);
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    margin-right: 2px;
+  }
+  .ftab {
+    padding: 5px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border2);
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text2);
+    font-family: 'Nunito', sans-serif;
+    transition: all .15s;
+  }
+  .ftab:hover { background: var(--surface2); }
+  .ftab.active { background: var(--purple); color: #fff; border-color: var(--purple); }
+  .ftab.fa { background: var(--blue-light); color: var(--blue-dark); border-color: #B5D4F4; }
+  .ftab.fa.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .ftab.fb { background: var(--amber-light); color: var(--amber-dark); border-color: #FAC775; }
+  .ftab.fb.active { background: var(--amber); color: #fff; border-color: var(--amber); }
+  .ftab.fc { background: var(--purple-light); color: var(--purple-dark); border-color: #CECBF6; }
+  .ftab.fc.active { background: var(--purple); color: #fff; border-color: var(--purple); }
+  .ftab.fd { background: var(--teal-light); color: var(--teal-dark); border-color: #9FE1CB; }
+  .ftab.fd.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+  /* TABLE */
+  .tbl-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  col.cn { width: 36px; }
+  col.cs { width: 96px; }
+  col.ct { width: auto; }
+  col.cr { width: 44px; }
+  col.cd { width: 68px; }
+  col.cx { width: 32px; }
+  thead tr { background: var(--surface2); }
+  th {
+    padding: 10px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text3);
+    text-align: left;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  th.center { text-align: center; }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #fafaf7; }
+  td { padding: 9px 10px; font-size: 13px; color: var(--text); vertical-align: middle; }
+  td.center { text-align: center; }
+
+  /* GROUP HEADER */
+  .grp-hdr td {
+    background: var(--surface2);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: var(--text3);
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* BADGES */
+  .sbadge {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+    display: inline-block;
+  }
+  .ba { background: var(--blue-light); color: var(--blue-dark); }
+  .bb { background: var(--amber-light); color: var(--amber-dark); }
+  .bc { background: var(--purple-light); color: var(--purple-dark); }
+  .bd { background: var(--teal-light); color: var(--teal-dark); }
+
+  /* TOPIC NAME */
+  .tname { font-weight: 700; font-size: 13px; color: var(--text); }
+  .tname.crossed { text-decoration: line-through; color: var(--text3); }
+  .due-chip {
+    display: inline-block;
+    background: var(--coral-light);
+    color: var(--coral-dark);
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 4px;
+    margin-left: 5px;
+    vertical-align: middle;
+  }
+
+  /* PROGRESS */
+  .pbar-bg {
+    background: var(--surface2);
+    border-radius: 999px;
+    height: 4px;
+    width: 100%;
+    margin-top: 4px;
+    overflow: hidden;
+  }
+  .pbar { height: 4px; border-radius: 999px; background: var(--purple); transition: width .3s; }
+  .pbar.full { background: var(--teal); }
+  .pct { font-size: 10px; font-weight: 700; color: var(--text3); }
+
+  /* REV DOTS */
+  .rdot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 800;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all .15s;
+    font-family: 'Nunito', sans-serif;
+  }
+  .rdot.done { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .rdot.done:hover { opacity: .8; }
+  .rdot.today {
+    background: var(--coral-light);
+    color: var(--coral-dark);
+    border-color: var(--coral);
+    animation: pulse 1.4s infinite;
+  }
+  .rdot.upcoming {
+    background: var(--surface2);
+    color: var(--text3);
+    border-color: var(--border2);
+    cursor: not-allowed;
+    opacity: .45;
+  }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.14)} }
+
+  /* DELETE */
+  .del-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text3);
+    font-size: 13px;
+    opacity: .45;
+    padding: 3px 5px;
+    border-radius: 4px;
+    transition: opacity .15s, color .15s;
+    font-family: 'Nunito', sans-serif;
+  }
+  .del-btn:hover { opacity: 1; color: var(--coral); }
+
+  /* EMPTY */
+  .empty {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text3);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .empty-icon { font-size: 36px; margin-bottom: 10px; }
+
+  /* RNUM */
+  .rnum { font-size: 12px; color: var(--text3); font-weight: 700; }
+
+  /* MOTIVATIONAL BANNER */
+  .banner {
+    background: linear-gradient(135deg, var(--purple-light) 0%, var(--teal-light) 100%);
+    border-radius: var(--radius-lg);
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid var(--border);
+  }
+  .banner-text { font-size: 13px; font-weight: 800; color: var(--purple-dark); }
+  .banner-sub { font-size: 11px; font-weight: 600; color: var(--text2); margin-top: 2px; }
+  .days-left { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; color: var(--purple); line-height: 1; }
+  .days-lbl { font-size: 11px; font-weight: 700; color: var(--text2); text-align: right; }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    col.cs { width: 70px; }
+    col.cr { width: 36px; }
+    .rdot { width: 24px; height: 24px; font-size: 8px; }
+    .topbar-logo { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">CA Foundation <span>Tracker</span></div>
+  <span class="save-badge saved" id="save-badge">All saved</span>
+</div>
+
+<div class="container">
+
+  <!-- BANNER -->
+  <div class="banner">
+    <div>
+      <div class="banner-text">May 2026 — Third attempt. Exemption time. 🎯</div>
+      <div class="banner-sub">D0 · D1 · D3 · D7 · D14 spaced repetition</div>
+    </div>
+    <div style="text-align:right">
+      <div class="days-left" id="days-left">—</div>
+      <div class="days-lbl">days to exam</div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat"><div class="stat-val sv1" id="sv-streak">0</div><div class="stat-lbl sl1">Day streak</div></div>
+    <div class="stat"><div class="stat-val sv2" id="sv-topics">0</div><div class="stat-lbl sl2">Topics logged</div></div>
+    <div class="stat"><div class="stat-val sv3" id="sv-due">0</div><div class="stat-lbl sl3">Due today</div></div>
+    <div class="stat"><div class="stat-val sv4" id="sv-done">0</div><div class="stat-lbl sl4">Revisions done</div></div>
+  </div>
+
+  <!-- ADD -->
+  <div class="add-card">
+    <h2>Add a topic you studied today</h2>
+    <div class="add-row">
+      <input type="text" id="tinput" placeholder="e.g. Partnership accounts, Indian Contract Act, Ratio analysis..." />
+      <select id="sselect">
+        <option value="a">Accounting</option>
+        <option value="b">Business Laws</option>
+        <option value="c">Quant. Aptitude</option>
+        <option value="d">Business Economics</option>
+      </select>
+      <button class="btn-add" onclick="addTopic()">+ Add topic</button>
+    </div>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filter-row">
+    <span class="filter-lbl">Filter:</span>
+    <button class="ftab active" onclick="setFilter('all',this)">All topics</button>
+    <button class="ftab" onclick="setFilter('due',this)">Due today</button>
+    <button class="ftab fa" onclick="setFilter('a',this)">Accounting</button>
+    <button class="ftab fb" onclick="setFilter('b',this)">Business Laws</button>
+    <button class="ftab fc" onclick="setFilter('c',this)">Quant</button>
+    <button class="ftab fd" onclick="setFilter('d',this)">Economics</button>
+  </div>
+
+  <!-- TABLE -->
+  <div class="tbl-wrap">
+    <table>
+      <colgroup>
+        <col class="cn"><col class="cs"><col class="ct">
+        <col class="cr"><col class="cr"><col class="cr"><col class="cr"><col class="cr">
+        <col class="cd"><col class="cx">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Subject</th>
+          <th>Topic</th>
+          <th class="center">D0</th>
+          <th class="center">D1</th>
+          <th class="center">D3</th>
+          <th class="center">D7</th>
+          <th class="center">D14</th>
+          <th class="center">Progress</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tbody">
+        <tr><td colspan="10"><div class="empty"><div class="empty-icon">📚</div>Add your first topic above to get started!</div></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="text-align:center;margin-top:18px;font-size:11px;font-weight:700;color:var(--text3)">
+    Data saved locally to this browser · Built for CA Foundation May 2026
+  </div>
+
+</div>
+
+<script>
+const REV_DAYS = [0,1,3,7,14];
+const REV_LABELS = ['N','1d','3d','7d','14d'];
+const SMAP = {
+  a: {label:'Accounting', cls:'ba'},
+  b: {label:'Bus. Laws', cls:'bb'},
+  c: {label:'Quant', cls:'bc'},
+  d: {label:'Economics', cls:'bd'}
+};
+const EXAM_DATE = '2026-05-14';
+const KEY = 'caf_gh_tracker';
+
+let topics = [], streak = 0, lastActive = '', filter = 'all';
+
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || '{}');
+    topics = d.topics || [];
+    streak = d.streak || 0;
+    lastActive = d.last || '';
+  } catch(e) {}
+}
+
+function save() {
+  setBadge('saving');
+  clearTimeout(window._st);
+  window._st = setTimeout(() => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({topics, streak, last: lastActive}));
+      setBadge('saved');
+    } catch(e) { setBadge('error'); }
+  }, 500);
+}
+
+function setBadge(s) {
+  const b = document.getElementById('save-badge');
+  b.className = 'save-badge ' + s;
+  b.textContent = s === 'saved' ? 'All saved' : s === 'saving' ? 'Saving...' : 'Save failed';
+}
+
+function todayStr() { return new Date().toISOString().split('T')[0]; }
+function addDays(d, n) {
+  const x = new Date(d); x.setDate(x.getDate() + n);
+  return x.toISOString().split('T')[0];
+}
+
+function daysLeft() {
+  const today = new Date(todayStr());
+  const exam = new Date(EXAM_DATE);
+  return Math.max(0, Math.round((exam - today) / 86400000));
+}
+
+function updateStreak() {
+  const today = todayStr();
+  if (lastActive === today) return;
+  streak = (lastActive === addDays(today, -1)) ? streak + 1 : 1;
+  lastActive = today;
+}
+
+function addTopic() {
+  const inp = document.getElementById('tinput');
+  const subj = document.getElementById('sselect').value;
+  const name = inp.value.trim();
+  if (!name) return;
+  topics.unshift({id: Date.now(), name, subj, created: todayStr(), revsDone: [false,false,false,false,false]});
+  inp.value = '';
+  updateStreak();
+  save();
+  render();
+}
+
+function toggleRev(id, idx) {
+  const t = topics.find(x => x.id === id);
+  if (!t) return;
+  const due = addDays(t.created, REV_DAYS[idx]);
+  if (todayStr() < due && !t.revsDone[idx]) return;
+  t.revsDone[idx] = !t.revsDone[idx];
+  updateStreak();
+  save();
+  render();
+}
+
+function deleteTopic(id) {
+  if (!confirm('Remove this topic?')) return;
+  topics = topics.filter(x => x.id !== id);
+  save();
+  render();
+}
+
+function setFilter(f, el) {
+  filter = f;
+  document.querySelectorAll('.ftab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function getRevStatus(t, i) {
+  const due = addDays(t.created, REV_DAYS[i]);
+  if (t.revsDone[i]) return 'done';
+  if (todayStr() >= due) return 'today';
+  return 'upcoming';
+}
+
+function isDueToday(t) { return REV_DAYS.some((_, i) => getRevStatus(t, i) === 'today'); }
+
+function buildRow(t, n) {
+  const allDone = t.revsDone.every(Boolean);
+  const doneCnt = t.revsDone.filter(Boolean).length;
+  const pct = Math.round((doneCnt / 5) * 100);
+  const due = isDueToday(t) && !allDone;
+  const dots = REV_DAYS.map((_, i) => {
+    const st = getRevStatus(t, i);
+    const lbl = REV_LABELS[i];
+    const title = st==='done'?'Done — click to undo':st==='today'?'Due today! Click to mark done':'Not due yet';
+    return `<td class="center"><div class="rdot ${st}" onclick="toggleRev(${t.id},${i})" title="${title}">${st==='done'?'✓':lbl}</div></td>`;
+  }).join('');
+
+  return `<tr>
+    <td><span class="rnum">${n}</span></td>
+    <td><span class="sbadge ${SMAP[t.subj].cls}">${SMAP[t.subj].label}</span></td>
+    <td>
+      <div class="tname${allDone?' crossed':''}">${escHtml(t.name)}${due?'<span class="due-chip">due</span>':''}</div>
+      <div style="display:flex;align-items:center;gap:5px;margin-top:3px">
+        <div class="pbar-bg" style="flex:1"><div class="pbar${allDone?' full':''}" style="width:${pct}%"></div></div>
+        <span class="pct">${pct}%</span>
+      </div>
+    </td>
+    ${dots}
+    <td></td>
+    <td class="center"><button class="del-btn" onclick="deleteTopic(${t.id})">✕</button></td>
+  </tr>`;
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function render() {
+  document.getElementById('days-left').textContent = daysLeft();
+
+  let list = topics;
+  if (filter === 'due') list = topics.filter(isDueToday);
+  else if (['a','b','c','d'].includes(filter)) list = topics.filter(t => t.subj === filter);
+
+  const totalDone = topics.reduce((s, t) => s + t.revsDone.filter(Boolean).length, 0);
+  document.getElementById('sv-streak').textContent = streak;
+  document.getElementById('sv-topics').textContent = topics.length;
+  document.getElementById('sv-due').textContent = topics.filter(isDueToday).length;
+  document.getElementById('sv-done').textContent = totalDone;
+
+  const tbody = document.getElementById('tbody');
+  if (!list.length) {
+    const msg = filter==='due' ? 'No revisions due today — all caught up!' :
+                filter==='all' ? 'Add your first topic above to get started.' :
+                'No topics in this subject yet.';
+    tbody.innerHTML = `<tr><td colspan="10"><div class="empty"><div class="empty-icon">📚</div>${msg}</div></td></tr>`;
+    return;
+  }
+
+  let html = '';
+  if (filter === 'all' || filter === 'due') {
+    ['a','b','c','d'].forEach(s => {
+      const grp = list.filter(t => t.subj === s);
+      if (!grp.length) return;
+      html += `<tr class="grp-hdr"><td colspan="10">${SMAP[s].label} — ${grp.length} topic${grp.length>1?'s':''}</td></tr>`;
+      grp.forEach((t, i) => { html += buildRow(t, i+1); });
+    });
+  } else {
+    list.forEach((t, i) => { html += buildRow(t, i+1); });
+  }
+  tbody.innerHTML = html;
+}
+
+document.getElementById('tinput').addEventListener('keydown', e => { if (e.key === 'Enter') addTopic(); });
+
+load();
+render();
+</script>
+</body>
+</html>
